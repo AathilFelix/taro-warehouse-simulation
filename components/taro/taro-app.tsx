@@ -33,6 +33,8 @@ import { WorkbenchPanel } from './workbench-panel';
 import { ComparisonPanel } from './comparison-panel';
 import { WorkspacePanel } from './workspace-panel';
 import { Toolbar } from './toolbar';
+import { TopBar, type TopBarKpi } from './top-bar';
+import { MetricCard } from './metric-card';
 import { GitCompareArrows } from 'lucide-react';
 import { LayoutConfigOverlay, type LayoutConfig } from './layout-config-overlay';
 import { ValidationModal } from './validation-modal';
@@ -172,6 +174,8 @@ export function TaroApp({ initialProjectId, onBackToDashboard }: TaroAppProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedTool, setSelectedTool] = useState<ToolType>('shelf');
+  // The workbench tab is lifted so the top-bar navigation can drive it.
+  const [workbenchTab, setWorkbenchTab] = useState<string>('orders');
   const [zVisualizationMode, setZVisualizationMode] = useState<ZVisualizationMode>('all');
   const [simulationResults, setSimulationResults] = useState<SimulationResults | null>(null);
   const [isSimulating, setIsSimulating] = useState(false);
@@ -1063,6 +1067,68 @@ export function TaroApp({ initialProjectId, onBackToDashboard }: TaroAppProps) {
     };
   }, []);
 
+  // ── Derived headline figures ─────────────────────────────────────────────
+  // Everything below is computed from live workspace state; nothing is
+  // synthesised, so a metric simply disappears when its data does not exist.
+
+  const bestStrategyResult = useMemo(() => {
+    if (!simulationResults) return null;
+    return (
+      simulationResults.strategies.find(
+        (s) => s.strategy === simulationResults.bestStrategy,
+      ) ?? null
+    );
+  }, [simulationResults]);
+
+  const storageLocationCount = warehouse?.locations.length ?? 0;
+
+  const topBarKpis = useMemo((): TopBarKpi[] => {
+    const kpis: TopBarKpi[] = [
+      {
+        value: workspaceWarehouses.length,
+        label: workspaceWarehouses.length === 1 ? 'Warehouse' : 'Warehouses',
+      },
+      {
+        value: orders.length,
+        label: 'Orders',
+        series: orders.map((o) => o.items.length),
+      },
+      {
+        value: storageLocationCount,
+        label: 'Storage locations',
+      },
+    ];
+
+    if (bestStrategyResult) {
+      kpis.push({
+        value: Math.round(bestStrategyResult.efficiency),
+        label: 'Best efficiency',
+        series: simulationResults?.strategies.map((s) => s.efficiency),
+        trend:
+          bestStrategyResult.unreachablePicks > 0 || bestStrategyResult.ordersSkipped > 0
+            ? 'down'
+            : 'up',
+      });
+    }
+
+    return kpis;
+  }, [
+    workspaceWarehouses.length,
+    orders,
+    storageLocationCount,
+    bestStrategyResult,
+    simulationResults,
+  ]);
+
+  const workbenchTabs = useMemo(
+    () => [
+      { value: 'config', label: 'Config' },
+      { value: 'orders', label: 'Orders' },
+      { value: 'simulation', label: 'Simulation' },
+    ],
+    [],
+  );
+
   return (
     <div className="h-full flex flex-col bg-background font-sans relative">
       <input
@@ -1075,28 +1141,40 @@ export function TaroApp({ initialProjectId, onBackToDashboard }: TaroAppProps) {
 
       {/* Loading state */}
       {isLoading && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-background">
-          <div className="flex flex-col items-center gap-4">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-            <p className="text-sm text-muted-foreground">Loading workspace...</p>
+        <div className="bg-background fixed inset-0 z-[200] flex items-center justify-center">
+          <div className="surface-float flex flex-col items-center gap-3 px-8 py-7">
+            <div className="border-primary h-7 w-7 animate-spin rounded-full border-2 border-t-transparent" />
+            <p className="text-muted-foreground text-sm">Loading workspace…</p>
           </div>
         </div>
       )}
 
       {/* DB error banner */}
       {loadError && (
-        <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-800 text-center">
+        <div className="mx-5 mt-3 rounded-2xl bg-warning/15 px-4 py-2 text-center text-xs font-medium text-[oklch(0.45_0.12_78)]">
           {loadError}
         </div>
       )}
 
-      {/* Main Content */}
-      <div className="flex-1 flex overflow-hidden">
+      <TopBar
+        title={projectName}
+        subtitle={importSummary || (activeProjectId ? `№${activeProjectId.slice(0, 12)}` : undefined)}
+        onBack={onBackToDashboard ?? undefined}
+        tabs={workbenchTabs}
+        activeTab={workbenchTab}
+        onTabChange={setWorkbenchTab}
+        kpis={topBarKpis}
+        onOpenSettings={activeWarehouseId ? () => setShowLayoutConfig(true) : undefined}
+        onNewWarehouse={handleNewWarehouse}
+        hasAlert={Boolean(simulationBlockState || loadError)}
+        alertTitle={simulationBlockState?.title ?? loadError ?? 'No alerts'}
+      />
+
+      {/* Main Content — a single canvas surface with panels floating over it */}
+      <div className="relative min-h-0 flex-1 px-5 pb-5">
         {/* Left Panel - Workspace (warehouses + comparisons) */}
         <WorkspacePanel
-          onBackToDashboard={onBackToDashboard ?? undefined}
-          projectName={projectName}
-          importSummary={importSummary}
+          className="absolute top-2 bottom-7 left-7 z-20 w-[17.5rem]"
           warehouses={workspaceWarehouses}
           activeWarehouseId={activeWarehouseId}
           selectedWarehouseIds={selectedWarehouseIds}
@@ -1125,18 +1203,20 @@ export function TaroApp({ initialProjectId, onBackToDashboard }: TaroAppProps) {
          * warehouses at all (initial setup / loading fallback).
          */}
         {workspaceWarehouses.length === 0 ? (
-          <div className="flex-1 flex items-center justify-center bg-muted/20">
-            <div className="text-center space-y-4">
-              <p className="text-muted-foreground">{isLoading ? 'Loading...' : 'No warehouse configured.'}</p>
+          <div className="surface flex h-full items-center justify-center rounded-3xl">
+            <div className="max-w-sm space-y-4 text-center">
+              <p className="text-muted-foreground text-sm">
+                {isLoading ? 'Loading…' : 'No warehouse configured yet.'}
+              </p>
               {!isLoading && (
                 <Button onClick={() => setShowLayoutConfig(true)}>
-                  Configure Warehouse
+                  Configure warehouse
                 </Button>
               )}
             </div>
           </div>
         ) : (
-        <div className="flex-1 flex flex-col overflow-hidden gap-0 relative">
+        <div className="surface relative h-full overflow-hidden rounded-3xl">
           {/* Canvas — React Flow workspace */}
           <WarehouseFlow
             workspaceWarehouses={workspaceWarehouses}
@@ -1174,35 +1254,64 @@ export function TaroApp({ initialProjectId, onBackToDashboard }: TaroAppProps) {
             onExitLink={handleExitLink}
           />
 
-          {/* Floating controls row — bottom centre */}
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2">
+          {/* Canvas tooling — top centre, clear of the side panels */}
+          <div className="pointer-events-none absolute top-3 left-1/2 z-30 flex -translate-x-1/2 flex-col items-center gap-2">
+            <div className="pointer-events-auto">
+              <Toolbar selectedTool={selectedTool} onToolChange={setSelectedTool} />
+            </div>
             {/* Compare Selected — only when 2+ selected and not in link mode */}
             {!linkModeComparisonId && selectedWarehouseIds.size >= 2 && (
               <button
                 onClick={handleCompareSelected}
-                className="
-                  flex items-center gap-1.5 px-3 py-1.5
-                  bg-white/90 backdrop-blur-sm text-xs font-medium
-                  border border-emerald-300/70 rounded-lg shadow-md
-                  text-emerald-700 hover:bg-emerald-50 hover:border-emerald-400
-                  active:bg-emerald-100 transition-colors
-                "
+                className="pointer-events-auto bg-primary text-primary-foreground shadow-float flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-all hover:brightness-105 active:scale-[0.98]"
               >
                 <GitCompareArrows className="h-3.5 w-3.5" />
                 Compare {selectedWarehouseIds.size} selected
               </button>
             )}
-            <Toolbar
-              selectedTool={selectedTool}
-              onToolChange={setSelectedTool}
-            />
           </div>
+
+          {/* Result metrics — floating over the bottom of the canvas */}
+          {bestStrategyResult && simulationResults && (
+            <div className="pointer-events-none absolute right-[21rem] bottom-4 left-[19.5rem] z-20 hidden gap-3 xl:flex">
+              <MetricCard
+                className="pointer-events-auto min-w-0 flex-1"
+                title="Pick efficiency"
+                value={bestStrategyResult.efficiency.toFixed(1)}
+                unit="/ score"
+                meter={{
+                  label: 'Utilisation',
+                  pct: bestStrategyResult.workerUtilization,
+                }}
+                series={simulationResults.strategies.map((s) => s.efficiency)}
+                onExpand={() => setWorkbenchTab('simulation')}
+              />
+              <MetricCard
+                className="pointer-events-auto min-w-0 flex-1"
+                title="Orders completed"
+                value={bestStrategyResult.ordersCompleted.toLocaleString()}
+                unit="/ orders"
+                tone={bestStrategyResult.ordersSkipped > 0 ? 'destructive' : 'primary'}
+                meter={
+                  orders.length > 0
+                    ? {
+                        label: 'Of total',
+                        pct: (bestStrategyResult.ordersCompleted / orders.length) * 100,
+                      }
+                    : undefined
+                }
+                series={simulationResults.strategies.map((s) => s.ordersCompleted)}
+                onExpand={() => setWorkbenchTab('simulation')}
+              />
+            </div>
+          )}
         </div>
         )}
 
         {/* Right Panel — warehouse workbench or comparison view */}
         {activeComparisonId && comparisons.some((c) => c.id === activeComparisonId) ? (
           <ComparisonPanel
+            className="absolute top-2 right-7 bottom-7 z-20 w-[20rem]"
             comparison={comparisons.find((c) => c.id === activeComparisonId)!}
             warehouses={workspaceWarehouses}
             results={comparisonResultsById[activeComparisonId]?.results ?? null}
@@ -1217,6 +1326,9 @@ export function TaroApp({ initialProjectId, onBackToDashboard }: TaroAppProps) {
           />
         ) : (
           <WorkbenchPanel
+            className="absolute top-2 right-7 bottom-7 z-20 w-[20rem]"
+            activeTab={workbenchTab}
+            onActiveTabChange={setWorkbenchTab}
             configuration={activeWarehouseConfig}
             onEditConfig={() => setShowLayoutConfig(true)}
           orders={orders}

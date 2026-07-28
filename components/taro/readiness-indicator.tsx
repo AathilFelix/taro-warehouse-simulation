@@ -28,7 +28,7 @@ export function ReadinessIndicator({ readiness }: ReadinessIndicatorProps) {
                   <div 
                     className={cn(
                       "w-2 h-2 rounded-full",
-                      condition.isMet ? "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" : "bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.5)]"
+                      condition.isMet ? "bg-primary shadow-[0_0_8px_var(--primary)]" : "bg-warning shadow-[0_0_8px_var(--warning)]"
                     )} 
                   />
                   <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider whitespace-nowrap">

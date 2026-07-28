@@ -434,7 +434,7 @@ export function LayoutConfigOverlay({ onClose, onApply, canClose = true, initial
                 height: cellSize,
                 ...(shelfColor ? { backgroundColor: shelfColor } : {}),
               }}
-              className={`relative ${isLayoutMode ? 'bg-slate-800' : ''}`}
+              className={`relative ${isLayoutMode ? 'bg-foreground' : ''}`}
             />
           );
         } else {
@@ -442,7 +442,7 @@ export function LayoutConfigOverlay({ onClose, onApply, canClose = true, initial
             <div
               key={key}
               style={{ width: cellSize, height: cellSize }}
-              className="relative transition-colors duration-200 bg-slate-100"
+              className="relative transition-colors duration-200 bg-muted"
             />
           );
         }
@@ -479,7 +479,7 @@ export function LayoutConfigOverlay({ onClose, onApply, canClose = true, initial
       {/* Header */}
       <header className="h-16 border-b flex items-center justify-between px-6 bg-card">
         <div className="flex items-center gap-3">
-          <div className="bg-primary/10 p-2 rounded-lg">
+          <div className="bg-primary/12 rounded-2xl p-2.5">
             <Layout className="h-5 w-5 text-primary" />
           </div>
           <div>
@@ -593,9 +593,9 @@ export function LayoutConfigOverlay({ onClose, onApply, canClose = true, initial
 
                 {layoutType === 'fishbone' && (
                   <div className="space-y-6">
-                    <Alert className="bg-amber-50/50 border-amber-200/50 p-3 mb-4">
-                      <AlertTriangle className="h-4 w-4 text-amber-600" />
-                      <AlertDescription className="text-amber-800 text-[11px] font-medium">
+                    <Alert className="bg-warning/12 border-0 rounded-2xl p-3 mb-4">
+                      <AlertTriangle className="h-4 w-4 text-warning" />
+                      <AlertDescription className="text-foreground text-[11px] font-medium">
                         Experimental: Research-backed Fishbone simulation is under development and is not yet recommended for production comparisons.
                       </AlertDescription>
                     </Alert>
@@ -767,7 +767,7 @@ export function LayoutConfigOverlay({ onClose, onApply, canClose = true, initial
                   <p className="text-[11px] text-muted-foreground font-mono">
                     {inventory.length - placementPreview.unplacedCount} / {inventory.length} SKUs placed · {placementPreview.placedBinCount} / {placementPreview.binCount} bins used
                     {placementPreview.unplacedCount > 0 && (
-                      <span className="text-amber-600">
+                      <span className="text-warning">
                         {' · ⚠'} {placementPreview.unplacedCount} overflow (not enough bins)
                       </span>
                     )}
@@ -817,7 +817,7 @@ export function LayoutConfigOverlay({ onClose, onApply, canClose = true, initial
   <ScrollArea className="h-full w-full">
     <div className="flex flex-col items-center justify-center min-h-full min-w-full p-8 gap-4">
       <div
-        className="grid gap-px border border-border bg-border shadow-inner p-px rounded-sm"
+        className="grid gap-px bg-border p-px rounded-xl overflow-hidden"
         style={{
           gridTemplateColumns: `repeat(${fullWidth}, ${cellSize}px)`,
           width: "max-content",
@@ -827,7 +827,7 @@ export function LayoutConfigOverlay({ onClose, onApply, canClose = true, initial
       </div>
 
       {/* Preview mode selector */}
-      <div className="flex items-center gap-1 bg-muted/60 rounded-lg p-0.5">
+      <div className="flex items-center gap-1 rounded-full bg-muted p-1">
         {([
           ['layout', Grid3X3, 'Layout'],
           ['demand', Thermometer, 'Demand'],
@@ -836,9 +836,9 @@ export function LayoutConfigOverlay({ onClose, onApply, canClose = true, initial
           <button
             key={mode}
             onClick={() => setPreviewMode(mode)}
-            className={`flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors ${
+            className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
               previewMode === mode
-                ? 'bg-background text-foreground shadow-sm'
+                ? 'bg-card text-foreground shadow-soft'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -853,15 +853,15 @@ export function LayoutConfigOverlay({ onClose, onApply, canClose = true, initial
         {previewMode === 'layout' && (
           <>
             <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 bg-slate-800 inline-block rounded-sm" />
+              <span className="w-3 h-3 bg-foreground inline-block rounded-[4px]" />
               <span>Shelf</span>
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 bg-slate-400 inline-block rounded-sm" />
+              <span className="w-3 h-3 bg-muted-foreground/50 inline-block rounded-[4px]" />
               <span>Empty Shelf</span>
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 bg-orange-500 inline-block rounded-sm" />
+              <span className="w-3 h-3 bg-warning inline-block rounded-[4px]" />
               <span>Dispatch</span>
             </span>
           </>
@@ -870,24 +870,24 @@ export function LayoutConfigOverlay({ onClose, onApply, canClose = true, initial
           <>
             <span className="flex items-center gap-1.5">
               <span
-                className="w-3 h-3 inline-block rounded-sm"
+                className="w-3 h-3 inline-block rounded-[4px]"
                 style={{ backgroundColor: 'hsl(217, 65%, 55%)' }}
               />
               <span>Low demand</span>
             </span>
             <span className="flex items-center gap-1.5">
               <span
-                className="w-3 h-3 inline-block rounded-sm"
+                className="w-3 h-3 inline-block rounded-[4px]"
                 style={{ backgroundColor: 'hsl(0, 65%, 55%)' }}
               />
               <span>High demand</span>
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 bg-slate-400 inline-block rounded-sm" />
+              <span className="w-3 h-3 bg-muted-foreground/50 inline-block rounded-[4px]" />
               <span>No item placed</span>
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 bg-orange-500 inline-block rounded-sm" />
+              <span className="w-3 h-3 bg-warning inline-block rounded-[4px]" />
               <span>Dispatch</span>
             </span>
           </>
@@ -897,7 +897,7 @@ export function LayoutConfigOverlay({ onClose, onApply, canClose = true, initial
             {placedAffinityIds.slice(0, 8).map((gid) => (
               <span key={gid} className="flex items-center gap-1.5">
                 <span
-                  className="w-3 h-3 inline-block rounded-sm"
+                  className="w-3 h-3 inline-block rounded-[4px]"
                   style={{ backgroundColor: affinityColor(gid) }}
                 />
                 <span>Group {gid}</span>
@@ -909,11 +909,11 @@ export function LayoutConfigOverlay({ onClose, onApply, canClose = true, initial
               </span>
             )}
             <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 bg-slate-400 inline-block rounded-sm" />
+              <span className="w-3 h-3 bg-muted-foreground/50 inline-block rounded-[4px]" />
               <span>No item</span>
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 bg-orange-500 inline-block rounded-sm" />
+              <span className="w-3 h-3 bg-warning inline-block rounded-[4px]" />
               <span>Dispatch</span>
             </span>
           </>

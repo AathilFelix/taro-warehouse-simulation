@@ -247,7 +247,7 @@ function WarehouseFlowInner({
           type: 'smoothstep',
           animated: false,
           style: {
-            stroke: '#94a3b8',
+            stroke: 'var(--muted-foreground)',
             strokeWidth: 1.5,
             strokeDasharray: '5 3',
             opacity: 0.6,
@@ -563,7 +563,7 @@ function WarehouseFlowInner({
         maxZoom={4}
         fitView={false}
         colorMode="light"
-        className="bg-muted/30"
+        className="bg-transparent"
         deleteKeyCode={null}
         selectionKeyCode={null}
         multiSelectionKeyCode={null}
@@ -573,27 +573,12 @@ function WarehouseFlowInner({
           variant={BackgroundVariant.Dots}
           gap={20}
           size={1}
-          color="#d1d5db"
+          color="var(--border)"
         />
       </ReactFlow>
 
-      {/* Floating Add Warehouse button — subtle top left */}
-      <button
-        onClick={onNewWarehouse}
-        title="Add a new warehouse"
-        className="
-          nodrag absolute top-3 left-3 z-50
-          flex items-center gap-1 px-2 py-1.5
-          bg-white/60 backdrop-blur-sm text-muted-foreground
-          border border-border rounded-lg
-          hover:bg-white hover:text-foreground hover:border-muted-foreground/30
-          active:bg-muted
-          transition-colors text-[11px] font-medium shadow-sm
-        "
-      >
-        <Plus className="h-3.5 w-3.5" />
-        Add
-      </button>
+      {/* "Add warehouse" lives in the top bar and the workspace panel now —
+          a third floating copy here would sit underneath the left panel. */}
     </div>
   );
 }

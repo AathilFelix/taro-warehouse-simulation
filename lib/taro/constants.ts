@@ -13,24 +13,24 @@ export const DEFAULT_LABOR_PROFILE = {
 
 // Canvas rendering
 export const CELL_SIZE = 20;
-export const GRID_COLOR = '#e5e7eb';
-export const SHELF_COLOR = '#374151';
-export const WORKER_COLOR = '#22c55e';
-export const EMPTY_COLOR = '#ffffff';
+export const GRID_COLOR = '#E8EBE9';
+export const SHELF_COLOR = '#2FA36A'; // storage racks read green across the canvas
+export const WORKER_COLOR = '#16211B'; // dark marker so it stays legible on green
+export const EMPTY_COLOR = '#FFFFFF';
 
-// Z-level colors
+// Z-level colors — a green ramp, light (low) to dark (high)
 export const Z_LEVEL_COLORS: Record<number, string> = {
-  1: '#FFEC51', // Banana cream
-  2: '#32E875', // malachite green
-  3: '#B24C63', // rosewood
-  4: '#DE9151', // toasted almond
+  1: '#A7E3C2',
+  2: '#4FC98A',
+  3: '#279A62',
+  4: '#12653F',
 };
 
-// Strategy visualization
+// Strategy visualization — green leads, red and blue separate the alternatives
 export const STRATEGY_COLORS = {
-  single: '#A72608', // oxidized iron (red)
-  batch: '#D30C7B',  // hot rose
-  zone: '#FEC601',   // school bus yellow
+  single: '#EF4444', // red
+  batch: '#22C55E',  // green
+  zone: '#3B82F6',   // blue
 } as const;
 
 export const STRATEGY_NAMES = {
@@ -41,14 +41,14 @@ export const STRATEGY_NAMES = {
 
 // Worker colors (up to 10 workers)
 export const WORKER_COLORS = [
-  '#606C38', // olive
-  '#BC6C25', // copper
-  '#ECA400', // amber
-  '#AD343E', // cherry
+  '#22C55E', // green
   '#3B82F6', // blue
-  '#8B5CF6', // violet
-  '#EC4899', // pink
+  '#EF4444', // red
   '#14B8A6', // teal
+  '#8B5CF6', // violet
+  '#F59E0B', // amber
+  '#EC4899', // pink
+  '#0EA5E9', // sky
   '#F97316', // orange
   '#6366F1', // indigo
 ];

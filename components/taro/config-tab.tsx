@@ -24,12 +24,12 @@ interface ConfigItemProps {
 
 function ConfigItem({ icon, label, value, suffix }: ConfigItemProps) {
   return (
-    <div className="flex items-center justify-between py-2 border-b border-border/60 last:border-0">
+    <div className="flex items-center justify-between border-b border-border/50 py-2 last:border-0">
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         <span className="text-muted-foreground">{icon}</span>
         <span>{label}</span>
       </div>
-      <span className="text-xs font-mono font-semibold text-foreground">
+      <span className="tabular text-xs font-semibold text-foreground">
         {value}
         {suffix && <span className="text-muted-foreground font-normal ml-0.5">{suffix}</span>}
       </span>
@@ -41,7 +41,7 @@ function SectionTitle({ icon, children }: { icon: React.ReactNode; children: Rea
   return (
     <div className="flex items-center gap-1.5 mb-1.5">
       <span className="text-muted-foreground">{icon}</span>
-      <h3 className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/80">
+      <h3 className="text-[0.625rem] font-bold uppercase tracking-[0.08em] text-muted-foreground">
         {children}
       </h3>
     </div>
@@ -50,11 +50,11 @@ function SectionTitle({ icon, children }: { icon: React.ReactNode; children: Rea
 
 export function ConfigTab({ configuration, onEdit }: ConfigTabProps) {
   return (
-    <div className="flex flex-col h-full p-3 gap-4 overflow-y-auto">
+    <div className="scroll-slim flex h-full flex-col gap-4 overflow-y-auto p-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Settings className="h-4 w-4 text-primary" />
-          <h2 className="text-sm font-semibold text-foreground">Layout Configuration</h2>
+          <h2 className="text-[0.9375rem] font-semibold tracking-[-0.01em]">Layout configuration</h2>
         </div>
         <Button size="sm" variant="outline" onClick={onEdit} className="h-7 text-xs">
           <Edit3 className="h-3 w-3 mr-1.5" />
@@ -65,7 +65,7 @@ export function ConfigTab({ configuration, onEdit }: ConfigTabProps) {
       {configuration ? (
         <div className="space-y-4">
           {/* Layout */}
-          <div className="border border-border rounded-lg p-3 bg-muted/20">
+          <div className="well p-3.5">
             <SectionTitle icon={<Grid3X3 className="h-3 w-3" />}>Warehouse Geometry</SectionTitle>
             <ConfigItem
               icon={<Grid3X3 className="h-3 w-3" />}
@@ -117,7 +117,7 @@ export function ConfigTab({ configuration, onEdit }: ConfigTabProps) {
           </div>
 
           {/* Inventory Generation */}
-          <div className="border border-border rounded-lg p-3 bg-muted/20">
+          <div className="well p-3.5">
             <SectionTitle icon={<Boxes className="h-3 w-3" />}>Inventory Generation</SectionTitle>
             <ConfigItem
               icon={<Boxes className="h-3 w-3" />}
@@ -145,7 +145,7 @@ export function ConfigTab({ configuration, onEdit }: ConfigTabProps) {
           </div>
 
           {/* Inventory Placement */}
-          <div className="border border-border rounded-lg p-3 bg-muted/20">
+          <div className="well p-3.5">
             <SectionTitle icon={<TrendingUp className="h-3 w-3" />}>Inventory Placement</SectionTitle>
             <ConfigItem
               icon={<TrendingUp className="h-3 w-3" />}
@@ -162,7 +162,7 @@ export function ConfigTab({ configuration, onEdit }: ConfigTabProps) {
           </div>
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center text-center py-10 gap-3">
+        <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
           <Settings className="h-8 w-8 text-muted-foreground/40" />
           <div className="space-y-1">
             <p className="text-sm font-medium text-foreground">No configuration saved</p>

@@ -96,7 +96,7 @@ export function SystemStatePanel({
   if (isSimulating) {
     return (
       <div className={wrapperClass}>
-        <div className="p-3 border-b border-border">
+        <div className="p-4">
           <div className="flex items-center gap-2">
             <Activity className="h-4 w-4 text-primary animate-pulse" />
             <h2 className="text-sm font-semibold text-foreground">System State</h2>
@@ -123,7 +123,7 @@ export function SystemStatePanel({
   if (blockState) {
     return (
       <div className={wrapperClass}>
-        <div className="p-3 border-b border-border">
+        <div className="p-4">
           <div className="flex items-center gap-2">
             <Activity className="h-4 w-4 text-destructive" />
             <h2 className="text-sm font-semibold text-foreground">System State</h2>
@@ -161,7 +161,7 @@ export function SystemStatePanel({
 
     return (
       <div className={wrapperClass}>
-        <div className="p-3 border-b border-border">
+        <div className="p-4">
           <div className="flex items-center gap-2">
             <Activity className="h-4 w-4 text-muted-foreground" />
             <h2 className="text-sm font-semibold text-foreground">System State</h2>
@@ -183,7 +183,7 @@ export function SystemStatePanel({
 
           {/* Next Fix Card */}
           {nextFix && (
-            <div className="border border-border bg-muted/30 rounded-lg p-4 space-y-3">
+            <div className="well space-y-3 p-4">
               <div className="flex items-start gap-3">
                 <div className="space-y-1">
                   <h3 className="text-sm font-bold text-foreground">{nextFix.label}</h3>
@@ -226,7 +226,7 @@ export function SystemStatePanel({
               {readiness?.conditions.map((condition) => (
                 <div key={condition.id} className="flex items-center gap-3">
                   {condition.isMet ? (
-                    <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+                    <CheckCircle2 className="text-primary h-4 w-4 shrink-0" />
                   ) : (
                     <Circle className="h-4 w-4 text-muted-foreground/30 shrink-0" />
                   )}
@@ -249,11 +249,11 @@ export function SystemStatePanel({
   if (readiness?.isReady && !results) {
     return (
       <div className={wrapperClass}>
-        <div className="p-3 border-b border-border">
+        <div className="p-4">
           <div className="flex items-center gap-2">
             <Activity className="h-4 w-4 text-primary" />
             <h2 className="text-sm font-semibold text-foreground">System State</h2>
-            <Badge variant="outline" className="ml-auto text-[10px] uppercase font-bold text-emerald-600 border-emerald-200 bg-emerald-50">
+            <Badge variant="success" className="ml-auto text-[10px] font-bold uppercase">
               Ready
             </Badge>
           </div>
@@ -261,7 +261,7 @@ export function SystemStatePanel({
         <div className="flex-1 flex items-center justify-center p-6">
           <Empty className="border-0 p-0">
             <EmptyMedia variant="icon">
-              <PlayCircle className="h-6 w-6 text-emerald-600" />
+              <PlayCircle className="text-primary h-6 w-6" />
             </EmptyMedia>
             <EmptyHeader>
               <EmptyTitle>Ready to Simulate</EmptyTitle>
@@ -270,7 +270,7 @@ export function SystemStatePanel({
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
-              <Button onClick={onSimulate} className="w-full bg-emerald-600 hover:bg-emerald-700">
+              <Button onClick={onSimulate} className="w-full">
                 Run Simulation
               </Button>
             </EmptyContent>
@@ -290,7 +290,7 @@ export function SystemStatePanel({
 
   return (
     <div className={wrapperClass}>
-      <div className="p-3 border-b border-border">
+      <div className="p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <BarChart3 className="h-4 w-4 text-primary" />
@@ -316,7 +316,7 @@ export function SystemStatePanel({
                 className={cn(
                   'w-full text-left border rounded p-2 transition-all',
                   isSelected
-                    ? 'border-[#D8D8D8] bg-primary/5 shadow-sm'
+                    ? 'bg-card ring-primary/40 shadow-soft ring-2'
                     : 'border-border bg-card hover:border-muted-foreground/50',
                   isBaseline && 'opacity-70'
                 )}
@@ -365,7 +365,7 @@ export function SystemStatePanel({
                 </span>
               </div>
             </div>
-            <div className="border border-border rounded-lg bg-muted/30 p-3 space-y-2">
+            <div className="well space-y-2 p-3.5">
               {activeResult.workerRoutes.map((worker) => {
                 const totalPicks = worker.assignedPickCount;
                 const completedPicks = Math.min(
@@ -386,7 +386,7 @@ export function SystemStatePanel({
                         {worker.zone}
                       </div>
                     )}
-                    <div className="w-full h-2 bg-muted rounded-full overflow-hidden border border-border/50">
+                    <div className="bg-border h-1.5 w-full overflow-hidden rounded-full">
                       <div
                         className="h-full rounded-full transition-all duration-300"
                         style={{ width: `${progress}%`, backgroundColor: worker.color }}
@@ -400,14 +400,14 @@ export function SystemStatePanel({
         )}
 
         {executionPlan && (
-          <div className="space-y-3 border border-emerald-300/70 bg-emerald-50/60 dark:bg-emerald-950/20 dark:border-emerald-800 rounded-lg p-3">
-            <div className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+          <div className="bg-primary/8 space-y-3 rounded-2xl p-3">
+            <div className="text-primary text-[0.625rem] font-bold tracking-[0.08em] uppercase">
               Execution Plan Output
             </div>
 
             <div className="space-y-2">
               {executionPlan.workerRoutes.map((worker) => (
-                <div key={worker.workerId} className="border border-border rounded-md bg-background p-2">
+                <div key={worker.workerId} className="bg-card shadow-soft rounded-xl p-2.5">
                   <div className="text-xs font-semibold mb-1">Worker {worker.workerId}</div>
                   <ol className="space-y-1 text-xs">
                     {worker.tasks.map((task) => (
@@ -430,15 +430,15 @@ export function SystemStatePanel({
             </div>
 
             <div className="grid grid-cols-3 gap-2 text-xs">
-              <div className="border border-border rounded-md p-2 bg-background">
+              <div className="bg-card shadow-soft rounded-xl p-2.5">
                 <div className="text-muted-foreground">Distance</div>
                 <div className="font-bold font-mono">{executionPlan.totalDistance}m</div>
               </div>
-              <div className="border border-border rounded-md p-2 bg-background">
+              <div className="bg-card shadow-soft rounded-xl p-2.5">
                 <div className="text-muted-foreground">Time</div>
                 <div className="font-bold font-mono">{executionPlan.estimatedTime} min</div>
               </div>
-              <div className="border border-border rounded-md p-2 bg-background">
+              <div className="bg-card shadow-soft rounded-xl p-2.5">
                 <div className="text-muted-foreground">Efficiency</div>
                 <div className="font-bold font-mono">{executionPlan.efficiency}%</div>
               </div>
@@ -473,7 +473,7 @@ export function SystemStatePanel({
         </Button>
       </div>
 
-      <div className="p-3 border-t border-border text-xs text-muted-foreground">
+      <div className="p-4 text-xs text-muted-foreground">
         Best strategy auto-plays on run. Click any strategy to compare its route.
       </div>
     </div>

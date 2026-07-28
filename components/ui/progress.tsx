@@ -5,23 +5,33 @@ import * as ProgressPrimitive from '@radix-ui/react-progress'
 
 import { cn } from '@/lib/utils'
 
+/**
+ * Hairline meter. `tone` switches the fill between the healthy green and the
+ * attention red used for regressions / depleted values.
+ */
 function Progress({
   className,
   value,
+  tone = 'primary',
   ...props
-}: React.ComponentProps<typeof ProgressPrimitive.Root>) {
+}: React.ComponentProps<typeof ProgressPrimitive.Root> & {
+  tone?: 'primary' | 'destructive'
+}) {
   return (
     <ProgressPrimitive.Root
       data-slot="progress"
       className={cn(
-        'bg-primary/20 relative h-2 w-full overflow-hidden rounded-full',
+        'bg-border relative h-[3px] w-full overflow-hidden rounded-full',
         className,
       )}
       {...props}
     >
       <ProgressPrimitive.Indicator
         data-slot="progress-indicator"
-        className="bg-primary h-full w-full flex-1 transition-all"
+        className={cn(
+          'h-full w-full flex-1 rounded-full transition-transform duration-500 ease-out',
+          tone === 'destructive' ? 'bg-destructive' : 'bg-primary',
+        )}
         style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
       />
     </ProgressPrimitive.Root>

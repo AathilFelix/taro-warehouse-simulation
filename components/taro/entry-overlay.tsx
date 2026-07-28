@@ -16,7 +16,7 @@ export function EntryOverlay({ onTryDemo, onImport, onBuildManually, onDownloadT
   <div className="absolute inset-0 backdrop-blur-md bg-background/60 animate-in fade-in duration-300" />
   
   <div className="relative z-10 max-w-md w-full mx-4 animate-in zoom-in-95 duration-300">
-    <div className="bg-background border border-border rounded-xl shadow-2xl p-8">
+    <div className="surface-float p-8">
       
       <div className="text-center mb-8">
         <h2 className="text-2xl font-bold tracking-tight mb-2">

@@ -196,18 +196,28 @@ export function ProjectDashboard({ onOpenProject }: ProjectDashboardProps) {
   const latestProject = projects.length > 0 ? projects[0] : null;
 
   return (
-    <div className="flex-1 overflow-y-auto bg-slate-50/50 dark:bg-slate-950">
-      <div className="container mx-auto py-8 px-4 max-w-6xl">
+    <div className="bg-background scroll-slim flex-1 overflow-y-auto">
+      <div className="mx-auto max-w-6xl px-6 py-8">
         {/* ── Header ─────────────────────────────────────────────────── */}
-        <div className="flex justify-between items-end mb-8">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">Project Dashboard</h1>
-            <p className="text-muted-foreground mt-1">Manage your warehouse simulations and layouts.</p>
+        <div className="mb-8 flex items-center gap-3">
+          <img src="/taro%20transpara%20svg.svg" alt="" width={32} height={32} />
+          <div className="leading-tight">
+            <div className="text-[0.9375rem] font-bold tracking-[-0.01em]">Taro</div>
+            <div className="text-muted-foreground text-[0.6875rem]">Warehouses</div>
           </div>
-          <Button onClick={() => setShowNewDialog(true)} className="gap-2">
+          <Button onClick={() => setShowNewDialog(true)} className="ml-auto gap-2">
             <Plus className="h-4 w-4" />
-            New Project
+            New project
           </Button>
+        </div>
+
+        <div className="mb-8">
+          <h1 className="text-[2rem] leading-tight font-semibold tracking-[-0.03em]">
+            Projects
+          </h1>
+          <p className="text-muted-foreground mt-1 text-sm">
+            Manage your warehouse simulations and layouts.
+          </p>
         </div>
 
         {/* ── Loading ────────────────────────────────────────────────── */}
@@ -237,8 +247,8 @@ export function ProjectDashboard({ onOpenProject }: ProjectDashboardProps) {
         {!isLoading && !error && projects.length === 0 && (
           <div className="flex items-center justify-center py-24">
             <div className="flex flex-col items-center gap-4 text-center max-w-sm">
-              <div className="rounded-full bg-muted p-4">
-                <Warehouse className="h-8 w-8 text-muted-foreground" />
+              <div className="bg-card shadow-soft rounded-full p-5">
+                <Warehouse className="text-muted-foreground h-8 w-8" />
               </div>
               <h2 className="text-xl font-semibold">No projects yet</h2>
               <p className="text-sm text-muted-foreground">
@@ -256,20 +266,15 @@ export function ProjectDashboard({ onOpenProject }: ProjectDashboardProps) {
         {/* ── Continue Section (most recent project) ─────────────────── */}
         {!isLoading && !error && latestProject && (
           <section className="mb-10">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-4">
-              Continue Working
+            <h2 className="text-muted-foreground mb-3 text-[0.625rem] font-bold tracking-[0.08em] uppercase">
+              Continue working
             </h2>
-            <Card className="border-2 border-primary/10 shadow-md hover:border-primary/20 transition-colors bg-white dark:bg-slate-900 overflow-hidden">
+            <Card className="hover:shadow-float overflow-hidden p-0 transition-shadow">
               <div className="flex flex-col md:flex-row">
                 <div className="flex-1 p-6">
                   <div className="flex items-center gap-2 mb-2">
                     <Badge
-                      variant="secondary"
-                      className={
-                        getStatus(latestProject) === 'Draft'
-                          ? 'bg-slate-100 text-slate-600 hover:bg-slate-200 border-none'
-                          : 'bg-primary/10 text-primary hover:bg-primary/20 border-none'
-                      }
+                      variant={getStatus(latestProject) === 'Draft' ? 'secondary' : 'success'}
                     >
                       {getStatus(latestProject)}
                     </Badge>
@@ -290,7 +295,7 @@ export function ProjectDashboard({ onOpenProject }: ProjectDashboardProps) {
                     </span>
                   </div>
                 </div>
-                <div className="p-6 bg-slate-50 dark:bg-slate-800/50 flex items-center justify-center border-l border-slate-100 dark:border-slate-800">
+                <div className="flex items-center justify-center p-6">
                   <Button
                     size="lg"
                     onClick={() => onOpenProject(latestProject.id)}
@@ -308,10 +313,10 @@ export function ProjectDashboard({ onOpenProject }: ProjectDashboardProps) {
         {/* ── All Projects Grid ──────────────────────────────────────── */}
         {!isLoading && !error && projects.length > 0 && (
           <section>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-4">
-              All Projects
+            <h2 className="text-muted-foreground mb-3 text-[0.625rem] font-bold tracking-[0.08em] uppercase">
+              All projects
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {projects.map((project) => {
                 const isRenaming = renamingId === project.id;
                 const status = getStatus(project);
@@ -319,9 +324,9 @@ export function ProjectDashboard({ onOpenProject }: ProjectDashboardProps) {
                 return (
                   <Card
                     key={project.id}
-                    className="group hover:shadow-md transition-shadow bg-white dark:bg-slate-900"
+                    className="group hover:shadow-float gap-3 transition-shadow"
                   >
-                    <CardHeader className="p-4 pb-2 flex flex-row items-start justify-between space-y-0">
+                    <CardHeader className="flex flex-row items-start justify-between space-y-0">
                       <div className="space-y-1 flex-1 min-w-0">
                         {isRenaming ? (
                           <Input
@@ -337,7 +342,7 @@ export function ProjectDashboard({ onOpenProject }: ProjectDashboardProps) {
                           />
                         ) : (
                           <CardTitle
-                            className="text-base group-hover:text-primary transition-colors cursor-pointer truncate"
+                            className="group-hover:text-primary cursor-pointer truncate text-base transition-colors"
                             onClick={() => onOpenProject(project.id)}
                           >
                             {project.name}
@@ -375,16 +380,16 @@ export function ProjectDashboard({ onOpenProject }: ProjectDashboardProps) {
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </CardHeader>
-                    <CardFooter className="p-4 pt-2 flex justify-between items-center">
+                    <CardFooter className="flex items-center justify-between">
                       <div className="flex gap-2">
                         <Badge
-                          variant={status === 'Draft' ? 'outline' : 'secondary'}
-                          className="text-[10px] py-0 h-5"
+                          variant={status === 'Draft' ? 'secondary' : 'success'}
+                          className="h-5 py-0 text-[10px]"
                         >
                           {status === 'Draft' ? 'Draft' : `${project.itemCount} items`}
                         </Badge>
                         {!project.hasWarehouse && (
-                          <Badge variant="outline" className="text-[10px] py-0 h-5 text-muted-foreground">
+                          <Badge variant="secondary" className="h-5 py-0 text-[10px]">
                             No warehouse
                           </Badge>
                         )}

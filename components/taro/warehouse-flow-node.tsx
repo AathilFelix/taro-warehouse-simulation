@@ -126,7 +126,7 @@ function WarehouseFlowNode({ data }: NodeProps<Node<WarehouseNodeData>>) {
     >
       {/* Highlight ring overlay — layout-neutral, pointer-events-none so it doesn't block interaction */}
       {isHighlighted && (
-        <div className="absolute inset-0 rounded-[5px] pointer-events-none ring-2 ring-primary/60 ring-inset z-10 transition-shadow duration-150" />
+        <div className="absolute inset-0 rounded-2xl pointer-events-none ring-2 ring-primary/60 ring-inset z-10 transition-shadow duration-150" />
       )}
       {/* Title bar — always clickable for selection */}
       <div
@@ -140,10 +140,10 @@ function WarehouseFlowNode({ data }: NodeProps<Node<WarehouseNodeData>>) {
           }
         }}
         className={`
-          flex items-center justify-between px-3 py-1.5 text-xs font-medium border-b select-none gap-2
+          flex items-center justify-between gap-2 rounded-t-2xl px-3.5 py-2 text-xs font-medium select-none
           ${data.isActive
-            ? 'bg-primary/10 border-primary/30 text-primary'
-            : 'bg-muted/30 border-border text-muted-foreground hover:bg-muted/50'
+            ? 'bg-primary/12 text-primary'
+            : 'bg-muted text-muted-foreground hover:bg-secondary'
           }
         `}
         style={{ cursor: 'pointer' }}
@@ -160,7 +160,7 @@ function WarehouseFlowNode({ data }: NodeProps<Node<WarehouseNodeData>>) {
               if (e.key === 'Escape') setIsEditing(false);
             }}
             onClick={(e) => e.stopPropagation()}
-            className="nodrag flex-1 min-w-0 h-5 px-1 text-xs font-medium bg-background border border-primary/50 rounded outline-none ring-1 ring-primary/30"
+            className="nodrag h-5 min-w-0 flex-1 rounded-lg bg-card px-1.5 text-xs font-medium outline-none ring-1 ring-primary/40"
           />
         ) : (
           <span
@@ -188,8 +188,8 @@ function WarehouseFlowNode({ data }: NodeProps<Node<WarehouseNodeData>>) {
                 flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold
                 transition-colors
                 ${data.isMember
-                  ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
-                  : 'bg-muted/60 text-muted-foreground hover:bg-emerald-50 hover:text-emerald-600'
+                  ? 'bg-primary/15 text-primary hover:bg-primary/25'
+                  : 'bg-muted text-muted-foreground hover:bg-primary/10 hover:text-primary'
                 }
               `}
               aria-label={data.isMember ? 'Member (click to remove)' : 'Not a member (click to add)'}
@@ -230,7 +230,7 @@ function WarehouseFlowNode({ data }: NodeProps<Node<WarehouseNodeData>>) {
             </button>
             {workersOpen && (
               <div
-                className="nodrag absolute top-full right-0 mt-1 bg-background border border-border rounded-lg shadow-lg p-3 z-50 min-w-[140px]"
+                className="nodrag absolute top-full right-0 z-50 mt-1.5 min-w-[140px] rounded-2xl bg-card p-3 shadow-float"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-center gap-2 mb-2">

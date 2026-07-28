@@ -16,34 +16,33 @@ const tools: { type: ToolType; label: string; icon: typeof Grid3X3 }[] = [
   { type: 'erase', label: 'Erase', icon: Eraser },
 ];
 
-const toolColors: Record<ToolType, { bg: string; textClass: string }> = {
-  hand: { bg: '#6366F1', textClass: 'text-white' },
-  shelf: { bg: '#374151', textClass: 'text-white' },
-  worker: { bg: '#22C55E', textClass: 'text-white' },
-  erase: { bg: '#EEEFF2', textClass: 'text-gray-900' },
-};
-
 export function Toolbar({ selectedTool, onToolChange }: ToolbarProps) {
   return (
-    <div className="flex items-center gap-1 px-1.5 py-1.5 bg-background/95 backdrop-blur-sm border border-border rounded-xl shadow-lg">
-      <div className="flex items-center gap-0.5">
-        {tools.map(({ type, label, icon: Icon }) => (
+    <div className="pill-track">
+      {tools.map(({ type, label, icon: Icon }) => {
+        const isActive = selectedTool === type;
+        return (
           <button
             key={type}
+            type="button"
             onClick={() => onToolChange(type)}
             title={label}
+            aria-label={label}
+            aria-pressed={isActive}
             className={cn(
-              'h-8 w-8 rounded-lg transition-all flex items-center justify-center',
-              selectedTool === type
-                ? `${toolColors[type].textClass} shadow-sm`
-                : 'text-muted-foreground hover:bg-muted hover:text-foreground active:bg-muted/80'
+              'flex size-9 items-center justify-center rounded-full transition-all duration-150 active:scale-95',
+              isActive
+                ? // Erase is destructive, so it reads red when armed.
+                  type === 'erase'
+                  ? 'bg-destructive text-white shadow-soft'
+                  : 'bg-primary text-primary-foreground shadow-soft'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground',
             )}
-            style={selectedTool === type ? { backgroundColor: toolColors[type].bg } : undefined}
           >
-            <Icon className="h-4 w-4" />
+            <Icon className="size-4" />
           </button>
-        ))}
-      </div>
+        );
+      })}
     </div>
   );
 }

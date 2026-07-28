@@ -363,7 +363,7 @@ export function WarehouseCanvas({
 
         // Draw shelf with visual dominance - darker border
         if (cell.type === 'shelf') {
-          ctx.strokeStyle = '#E7E8EC'; // Darker gray border
+          ctx.strokeStyle = '#E4E7E6'; // hairline rack border
           ctx.lineWidth = 2;
           ctx.strokeRect(px + 0.5, py + 0.5, CELL_SIZE - 1, CELL_SIZE - 1);
         }
@@ -392,7 +392,7 @@ export function WarehouseCanvas({
             const startY = py + 4;
 
             uniqueLevels.slice(0, 4).forEach((level, index) => {
-              const color = Z_LEVEL_COLORS[level] || '#3b82f6';
+              const color = Z_LEVEL_COLORS[level] || SHELF_COLOR;
               ctx.beginPath();
               ctx.fillStyle = color;
               ctx.arc(startX + index * dotSpacing, startY, dotSize, 0, Math.PI * 2);
@@ -404,7 +404,7 @@ export function WarehouseCanvas({
             const levelLocations = cell.locations.filter(loc => loc.z === selectedLevel);
 
             if (levelLocations.length > 0) {
-              const markerColor = Z_LEVEL_COLORS[selectedLevel] || '#3b82f6';
+              const markerColor = Z_LEVEL_COLORS[selectedLevel] || SHELF_COLOR;
               
               // Draw colored indicator bar at top
               ctx.fillStyle = markerColor;
@@ -548,7 +548,7 @@ export function WarehouseCanvas({
     }
 
     // Draw border
-    ctx.strokeStyle = '#d1d5db';
+    ctx.strokeStyle = '#E0E4E2';
     ctx.lineWidth = 2;
     ctx.strokeRect(0, 0, warehouse.width * CELL_SIZE, warehouse.height * CELL_SIZE);
 
@@ -558,9 +558,9 @@ export function WarehouseCanvas({
       if (cell.type === 'shelf') {
         const px = hoveredCell.x * CELL_SIZE;
         const py = hoveredCell.y * CELL_SIZE;
-        ctx.fillStyle = 'rgba(59, 130, 246, 0.2)'; // Blue tint
+        ctx.fillStyle = 'rgba(34, 197, 94, 0.18)'; // selection tint
         ctx.fillRect(px, py, CELL_SIZE, CELL_SIZE);
-        ctx.strokeStyle = '#3b82f6'; // Bright blue border
+        ctx.strokeStyle = '#22C55E'; // selection border
         ctx.lineWidth = 2;
         ctx.strokeRect(px + 1, py + 1, CELL_SIZE - 2, CELL_SIZE - 2);
       }
@@ -629,7 +629,7 @@ export function WarehouseCanvas({
                 <div key={idx} className="flex items-center gap-2">
                   <span
                     className="w-2 h-2 rounded-full"
-                    style={{ backgroundColor: Z_LEVEL_COLORS[loc.z] || '#3b82f6' }}
+                    style={{ backgroundColor: Z_LEVEL_COLORS[loc.z] || SHELF_COLOR }}
                   />
                   <span>Z{loc.z}</span>
                   <span className="font-mono">{loc.sku}</span>

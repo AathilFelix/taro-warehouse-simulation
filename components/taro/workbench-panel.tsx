@@ -2,10 +2,10 @@
 
 import { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
 import type {
   Warehouse,
   Order,
-  ToolType,
   SimulationResults,
   StrategyType,
   ZVisualizationMode,
@@ -20,6 +20,12 @@ import { SystemStatePanel } from './results-panel';
 import { ConfigTab } from './config-tab';
 
 interface WorkbenchPanelProps {
+  className?: string;
+
+  /** Controlled tab. Falls back to internal state when omitted. */
+  activeTab?: string;
+  onActiveTabChange?: (tab: string) => void;
+
   // Config tab
   configuration: WarehouseConfiguration | null;
   onEditConfig: () => void;
@@ -55,44 +61,32 @@ interface WorkbenchPanelProps {
 }
 
 export function WorkbenchPanel(props: WorkbenchPanelProps) {
-  const [activeTab, setActiveTab] = useState<string>('orders');
+  const [internalTab, setInternalTab] = useState<string>('orders');
+  const activeTab = props.activeTab ?? internalTab;
+  const setActiveTab = props.onActiveTabChange ?? setInternalTab;
 
   return (
-    <div className="w-72 border-l border-border bg-background flex flex-col">
-      {/* Tabs — Paper design */}
+    <div className={cn('surface-float flex flex-col overflow-hidden', props.className)}>
       <Tabs
         value={activeTab}
         onValueChange={setActiveTab}
-        className="flex flex-col flex-1 min-h-0"
+        className="flex min-h-0 flex-1 flex-col gap-0"
       >
-        <div className="pt-2 px-2 shrink-0">
-          <TabsList className="grid grid-cols-3 h-9 items-center w-full justify-center p-[3px] rounded-[10px] bg-transparent">
-            <TabsTrigger
-              value="config"
-              className="items-center h-[calc(100%-1px)] flex justify-center py-1 px-2 gap-1 rounded-lg text-[12px] leading-[133.333%] font-medium text-[#0A0A0A] data-[state=active]:bg-white data-[state=active]:border-b data-[state=active]:border-b-[#009966] data-[state=active]:rounded-none data-[state=active]:shadow-none data-[state=inactive]:border data-[state=inactive]:border-transparent"
-            >
-              Config
-            </TabsTrigger>
-            <TabsTrigger
-              value="orders"
-              className="items-center h-[calc(100%-1px)] flex justify-center py-1 px-2 gap-1 rounded-lg text-[12px] leading-[133.333%] font-medium text-[#0A0A0A] data-[state=active]:bg-white data-[state=active]:border-b data-[state=active]:border-b-[#009966] data-[state=active]:rounded-none data-[state=active]:shadow-none data-[state=inactive]:border data-[state=inactive]:border-transparent"
-            >
-              Orders
-            </TabsTrigger>
-            <TabsTrigger
-              value="simulation"
-              className="items-center h-[calc(100%-1px)] flex justify-center py-1 px-2 gap-1 rounded-lg text-[12px] leading-[133.333%] font-medium text-[#0A0A0A] data-[state=active]:bg-white data-[state=active]:border-b data-[state=active]:border-b-[#009966] data-[state=active]:rounded-none data-[state=active]:shadow-none data-[state=inactive]:border data-[state=inactive]:border-transparent"
-            >
-              Simulation
-            </TabsTrigger>
+        {/* The top bar drives this tab strip too; it stays here so the panel
+            remains usable on narrow viewports where the bar collapses. */}
+        <div className="shrink-0 px-3 pt-3 pb-2 lg:hidden">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="config">Config</TabsTrigger>
+            <TabsTrigger value="orders">Orders</TabsTrigger>
+            <TabsTrigger value="simulation">Simulation</TabsTrigger>
           </TabsList>
         </div>
 
-        <TabsContent value="config" className="flex-1 min-h-0 m-0 overflow-hidden">
+        <TabsContent value="config" className="m-0 min-h-0 flex-1 overflow-hidden">
           <ConfigTab configuration={props.configuration} onEdit={props.onEditConfig} />
         </TabsContent>
 
-        <TabsContent value="orders" className="flex-1 min-h-0 m-0 overflow-hidden">
+        <TabsContent value="orders" className="m-0 min-h-0 flex-1 overflow-hidden">
           <OrdersPanel
             embedded
             orders={props.orders}
@@ -107,7 +101,7 @@ export function WorkbenchPanel(props: WorkbenchPanelProps) {
           />
         </TabsContent>
 
-        <TabsContent value="simulation" className="flex-1 min-h-0 m-0 overflow-hidden">
+        <TabsContent value="simulation" className="m-0 min-h-0 flex-1 overflow-hidden">
           <SystemStatePanel
             embedded
             results={props.simulationResults}

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { Comparison, ComparisonRunResult, WorkspaceWarehouse } from '@/lib/taro/types';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 import {
   GitCompareArrows,
   Play,
@@ -19,6 +20,7 @@ import {
 } from 'lucide-react';
 
 interface ComparisonPanelProps {
+  className?: string;
   comparison: Comparison;
   warehouses: WorkspaceWarehouse[];
   results: ComparisonRunResult[] | null;
@@ -41,21 +43,19 @@ function ResultCard({
   const best = result.bestResult;
   return (
     <div
-      className={`border rounded-lg p-3 space-y-2 ${
-        isWinner
-          ? 'border-amber-300/70 bg-amber-50/40 ring-1 ring-amber-300/40'
-          : 'border-border bg-muted/20'
+      className={`rounded-2xl p-3 space-y-2 ${
+        isWinner ? 'bg-card shadow-soft ring-2 ring-primary/40' : 'well'
       }`}
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 min-w-0">
-          {isWinner && <Trophy className="h-4 w-4 text-amber-500 shrink-0" />}
+          {isWinner && <Trophy className="h-4 w-4 text-primary shrink-0" />}
           <span className="text-sm font-semibold text-foreground truncate">
             {result.warehouseName}
           </span>
         </div>
         {isWinner && (
-          <Badge className="text-[10px] bg-amber-100 text-amber-700 border-amber-200">
+          <Badge variant="success" className="text-[10px]">
             Best
           </Badge>
         )}
@@ -103,6 +103,7 @@ export function ComparisonPanel({
   onRun,
   onAddWarehouse,
   onRemoveWarehouse,
+  className,
 }: ComparisonPanelProps) {
   const [showDropdown, setShowDropdown] = useState(false);
 
@@ -123,17 +124,17 @@ export function ComparisonPanel({
   const canAdd = comparison.warehouseIds.length < warehouses.length;
 
   return (
-    <div className="w-72 border-l border-border bg-background flex flex-col">
+    <div className={cn('surface-float flex flex-col overflow-hidden', className)}>
       {/* Header */}
-      <div className="p-3 border-b border-border shrink-0">
+      <div className="p-4 shrink-0">
         <div className="flex items-center gap-2 mb-2">
-          <GitCompareArrows className="h-4 w-4 text-emerald-600" />
+          <GitCompareArrows className="h-4 w-4 text-primary" />
           <h2 className="text-sm font-semibold text-foreground truncate">
             {comparison.name}
           </h2>
           {isStale && results && (
             <span
-              className="text-[10px] font-medium text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 shrink-0"
+              className="text-[10px] font-semibold text-[oklch(0.5_0.13_78)] bg-warning/18 px-2 py-0.5 rounded-full shrink-0"
               title="Results are stale — a member warehouse or orders changed since the last run"
             >
               Stale
@@ -149,10 +150,8 @@ export function ComparisonPanel({
               isRunning ||
               comparison.warehouseIds.length === 0
             }
-            className={`h-7 text-xs flex-1 ${
-              isStale && results
-                ? 'bg-amber-500 hover:bg-amber-600 text-white'
-                : ''
+            className={`h-8 text-xs flex-1 ${
+              isStale && results ? 'bg-warning text-foreground hover:brightness-105' : ''
             }`}
           >
             {isRunning ? (

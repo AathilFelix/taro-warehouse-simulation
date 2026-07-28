@@ -99,7 +99,7 @@ export function OrdersPanel({
 
   return (
     <div className={wrapperClass}>
-      <div className="p-3 border-b border-border">
+      <div className="p-4">
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-sm font-semibold text-foreground">Orders</h2>
           <span className="text-xs text-muted-foreground">{orders.length} orders</span>
@@ -107,14 +107,14 @@ export function OrdersPanel({
 
         {/* Highlight info banner */}
         {highlightedMissingSkuIds && highlightedMissingSkuIds.size > 0 && (
-          <div className="mb-2 flex items-center justify-between px-2 py-1.5 bg-amber-50/80 dark:bg-amber-950/20 border border-amber-300/70 dark:border-amber-800/50 rounded text-xs">
-            <span className="text-amber-800 dark:text-amber-300 font-medium">
+          <div className="bg-warning/12 mb-2 flex items-center justify-between rounded-xl px-3 py-2 text-xs">
+            <span className="text-foreground font-medium">
               ⚠️ {highlightedMissingSkuIds.size} missing sku
               {highlightedMissingSkuIds.size !== 1 ? 's' : ''} highlighted
             </span>
             <button
               onClick={onClearHighlights}
-              className="text-amber-700 dark:text-amber-400 hover:text-amber-900 dark:hover:text-amber-200 transition-colors font-medium"
+              className="text-muted-foreground hover:text-foreground font-semibold transition-colors"
             >
               Clear
             </button>
@@ -243,9 +243,9 @@ export function OrdersPanel({
                 ref={(element) => {
                   orderRefs.current[order.id] = element;
                 }}
-                className={`border rounded-lg bg-card p-3 space-y-2 hover:border-muted-foreground/50 transition-colors ${
+                className={`bg-card shadow-soft rounded-2xl p-3 space-y-2 hover:shadow-float transition-shadow ${
                   isOrderAffected
-                    ? 'border-amber-400/70 dark:border-amber-700/70 ring-1 ring-amber-300/40 dark:ring-amber-800/50'
+                    ? 'ring-warning/50 ring-2'
                     : 'border-border'
                 }`}
               >
@@ -266,15 +266,15 @@ export function OrdersPanel({
                         key={`${item.skuId}-${idx}`}
                         className={`flex items-center text-xs rounded px-2 py-1 ${
                           isHighlighted
-                            ? 'bg-amber-100/80 dark:bg-amber-900/30 border border-amber-400/50 dark:border-amber-700/50'
-                            : 'bg-muted/30'
+                            ? 'bg-warning/15 rounded-lg'
+                            : 'bg-muted rounded-lg'
                         }`}
                       >
                         <div className="min-w-0">
                           <div
                             className={`font-mono truncate ${
                               isHighlighted
-                                ? 'text-amber-900 dark:text-amber-100 font-semibold'
+                                ? 'text-foreground font-semibold'
                                 : 'text-foreground'
                             }`}
                           >
@@ -285,7 +285,7 @@ export function OrdersPanel({
                               </span>
                             )}
                             {isHighlighted && (
-                              <span className="ml-1.5 text-[10px] text-amber-700 dark:text-amber-300">
+                              <span className="text-muted-foreground ml-1.5 text-[10px]">
                                 (not found)
                               </span>
                             )}
@@ -293,7 +293,7 @@ export function OrdersPanel({
                           <div
                             className={`font-mono text-[10px] truncate ${
                               isHighlighted
-                                ? 'text-amber-700 dark:text-amber-400'
+                                ? 'text-foreground'
                                 : 'text-muted-foreground'
                             }`}
                           >
