@@ -36,6 +36,7 @@ export function MetricCard({
   className,
 }: MetricCardProps) {
   const max = series && series.length > 0 ? Math.max(...series) : 0;
+  const isSparse = (series?.length ?? 0) <= 8;
 
   return (
     <section
@@ -112,12 +113,20 @@ export function MetricCard({
               ))}
             </div>
           )}
-          <div className="flex h-16 flex-1 items-end justify-between gap-[3px]">
+          {/* Short series (e.g. one bar per strategy) read as a column chart;
+              long ones compress into a dense hairline histogram. */}
+          <div
+            className={cn(
+              'flex h-16 flex-1 items-end gap-[3px]',
+              isSparse ? 'justify-around' : 'justify-between',
+            )}
+          >
             {series.map((v, i) => (
               <span
                 key={i}
                 className={cn(
-                  'w-[3px] shrink-0 rounded-full',
+                  'shrink-0 rounded-full',
+                  isSparse ? 'w-2.5' : 'w-[3px]',
                   tone === 'destructive' ? 'bg-destructive' : 'bg-primary',
                 )}
                 style={{ height: `${Math.max(4, (v / max) * 100)}%` }}

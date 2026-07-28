@@ -11,6 +11,9 @@ next.user-config.*
 # Environment variables
 .env*.local
 
+# Local embedded Postgres (PGlite) data — development only
+.pglite/
+
 # Common ignores
 node_modules/
 .next/
