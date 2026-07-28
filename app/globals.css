@@ -13,6 +13,17 @@
 :root {
   --font-sans: var(--font-manrope), sans-serif;
 
+  /* The desk the app card rests on — deliberately darker than the app itself */
+  --page: oklch(0.868 0.004 220);
+
+  /*
+   * Floating panel widths. Shared so canvas-edge controls can inset past the
+   * panels instead of hiding underneath them.
+   */
+  --panel-left-w: 18.5rem;
+  --panel-right-w: 20rem;
+  --panel-gutter: 1.75rem;
+
   /* Canvas + surfaces */
   --background: oklch(0.958 0.004 155);
   --foreground: oklch(0.21 0.012 155);
@@ -67,6 +78,7 @@
 }
 
 .dark {
+  --page: oklch(0.14 0.006 220);
   --background: oklch(0.19 0.008 155);
   --foreground: oklch(0.96 0.003 155);
   --card: oklch(0.235 0.009 155);
@@ -108,6 +120,7 @@
 
 @theme inline {
   --font-sans: var(--font-manrope), 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --color-page: var(--page);
   --font-mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -165,6 +178,35 @@
 }
 
 @layer components {
+  /*
+   * The app is one card resting on a darker desk. The inset is what makes the
+   * console read as an object rather than a browser page; it collapses on
+   * small viewports where every pixel of width matters.
+   */
+  .app-shell {
+    height: 100vh;
+    height: 100dvh;
+    background-color: var(--page);
+    padding: 0;
+  }
+  .app-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--background);
+    border-radius: 0;
+  }
+  @media (min-width: 1024px) {
+    .app-shell {
+      padding: 1.25rem;
+    }
+    .app-card {
+      border-radius: 1.5rem;
+      box-shadow: var(--shadow-lift);
+    }
+  }
+
   /* A floating white surface — the primary building block of the UI. */
   .surface {
     background-color: var(--card);

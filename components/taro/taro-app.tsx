@@ -1082,6 +1082,30 @@ export function TaroApp({ initialProjectId, onBackToDashboard }: TaroAppProps) {
 
   const storageLocationCount = warehouse?.locations.length ?? 0;
 
+  const totalOrderedUnits = useMemo(
+    () =>
+      orders.reduce(
+        (sum, o) => sum + o.items.reduce((n, i) => n + (i.quantity ?? 1), 0),
+        0,
+      ),
+    [orders],
+  );
+
+  // Lines per order across the run — a real distribution rather than a
+  // synthetic time series. Averaged into a fixed number of buckets so the
+  // shape stays readable (and cheap to draw) whether there are 20 orders or
+  // 20,000.
+  const orderSizeSeries = useMemo(() => {
+    if (orders.length === 0) return [];
+    const buckets = Math.min(48, orders.length);
+    const size = orders.length / buckets;
+    return Array.from({ length: buckets }, (_, i) => {
+      const slice = orders.slice(Math.floor(i * size), Math.floor((i + 1) * size));
+      if (slice.length === 0) return 0;
+      return slice.reduce((n, o) => n + o.items.length, 0) / slice.length;
+    });
+  }, [orders]);
+
   const topBarKpis = useMemo((): TopBarKpi[] => {
     const kpis: TopBarKpi[] = [
       {
@@ -1174,7 +1198,8 @@ export function TaroApp({ initialProjectId, onBackToDashboard }: TaroAppProps) {
       <div className="relative min-h-0 flex-1 px-5 pb-5">
         {/* Left Panel - Workspace (warehouses + comparisons) */}
         <WorkspacePanel
-          className="absolute top-2 bottom-7 left-7 z-20 w-[17.5rem]"
+          className="absolute top-2 bottom-7 left-7 z-20 w-[var(--panel-left-w)]"
+          onOpenConfig={() => setShowLayoutConfig(true)}
           warehouses={workspaceWarehouses}
           activeWarehouseId={activeWarehouseId}
           selectedWarehouseIds={selectedWarehouseIds}
@@ -1273,7 +1298,7 @@ export function TaroApp({ initialProjectId, onBackToDashboard }: TaroAppProps) {
 
           {/* Result metrics — floating over the bottom of the canvas */}
           {bestStrategyResult && simulationResults && (
-            <div className="pointer-events-none absolute right-[21rem] bottom-4 left-[19.5rem] z-20 hidden gap-3 xl:flex">
+            <div className="pointer-events-none absolute bottom-4 z-20 hidden gap-3 xl:flex" style={{ left: 'calc(var(--panel-left-w) + var(--panel-gutter) * 1.5)', right: 'calc(var(--panel-right-w) + var(--panel-gutter) * 3.5)' }}>
               <MetricCard
                 className="pointer-events-auto min-w-0 flex-1"
                 title="Pick efficiency"
@@ -1284,24 +1309,26 @@ export function TaroApp({ initialProjectId, onBackToDashboard }: TaroAppProps) {
                   pct: bestStrategyResult.workerUtilization,
                 }}
                 series={simulationResults.strategies.map((s) => s.efficiency)}
+                seriesLabel="One column per picking strategy"
                 onExpand={() => setWorkbenchTab('simulation')}
               />
               <MetricCard
                 className="pointer-events-auto min-w-0 flex-1"
-                title="Orders completed"
-                value={bestStrategyResult.ordersCompleted.toLocaleString()}
-                unit="/ orders"
-                tone={bestStrategyResult.ordersSkipped > 0 ? 'destructive' : 'primary'}
+                title="Order volume"
+                value={totalOrderedUnits.toLocaleString()}
+                unit="/ units"
+                variant="line"
                 meter={
                   orders.length > 0
                     ? {
-                        label: 'Of total',
+                        label: 'Completed',
                         pct: (bestStrategyResult.ordersCompleted / orders.length) * 100,
                       }
                     : undefined
                 }
-                series={simulationResults.strategies.map((s) => s.ordersCompleted)}
-                onExpand={() => setWorkbenchTab('simulation')}
+                series={orderSizeSeries}
+                seriesLabel="Average lines per order across the run"
+                onExpand={() => setWorkbenchTab('orders')}
               />
             </div>
           )}
@@ -1311,7 +1338,7 @@ export function TaroApp({ initialProjectId, onBackToDashboard }: TaroAppProps) {
         {/* Right Panel — warehouse workbench or comparison view */}
         {activeComparisonId && comparisons.some((c) => c.id === activeComparisonId) ? (
           <ComparisonPanel
-            className="absolute top-2 right-7 bottom-7 z-20 w-[20rem]"
+            className="absolute top-2 right-7 bottom-7 z-20 w-[var(--panel-right-w)]"
             comparison={comparisons.find((c) => c.id === activeComparisonId)!}
             warehouses={workspaceWarehouses}
             results={comparisonResultsById[activeComparisonId]?.results ?? null}
@@ -1326,7 +1353,7 @@ export function TaroApp({ initialProjectId, onBackToDashboard }: TaroAppProps) {
           />
         ) : (
           <WorkbenchPanel
-            className="absolute top-2 right-7 bottom-7 z-20 w-[20rem]"
+            className="absolute top-2 right-7 bottom-7 z-20 w-[var(--panel-right-w)]"
             activeTab={workbenchTab}
             onActiveTabChange={setWorkbenchTab}
             configuration={activeWarehouseConfig}

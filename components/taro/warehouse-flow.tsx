@@ -28,7 +28,7 @@ import WarehouseFlowNode from './warehouse-flow-node';
 import type { WarehouseNodeData } from './warehouse-flow-node';
 import ComparisonFlowNode from './comparison-flow-node';
 import type { ComparisonNodeData } from './comparison-flow-node';
-import { Plus } from 'lucide-react';
+import { CanvasZoomControls } from './canvas-zoom-controls';
 
 /**
  * Auto-layout: simple 2-column grid that avoids overlap.
@@ -561,7 +561,8 @@ function WarehouseFlowInner({
         preventScrolling={true}
         minZoom={0.1}
         maxZoom={4}
-        fitView={false}
+        fitView
+        fitViewOptions={{ padding: 0.35, maxZoom: 1 }}
         colorMode="light"
         className="bg-transparent"
         deleteKeyCode={null}
@@ -579,6 +580,7 @@ function WarehouseFlowInner({
 
       {/* "Add warehouse" lives in the top bar and the workspace panel now —
           a third floating copy here would sit underneath the left panel. */}
+      <CanvasZoomControls />
     </div>
   );
 }

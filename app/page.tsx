@@ -19,20 +19,19 @@ export default function Page() {
     setView({ mode: 'dashboard' });
   }, []);
 
-  if (view.mode === 'workspace') {
-    return (
-      <div className="h-screen flex flex-col overflow-hidden">
-        <TaroApp
-          initialProjectId={view.projectId}
-          onBackToDashboard={handleBackToDashboard}
-        />
-      </div>
-    );
-  }
-
+  // The whole console sits as one card on a darker desk — see .app-shell.
   return (
-    <div className="h-screen flex flex-col overflow-hidden">
-      <ProjectDashboard onOpenProject={handleOpenProject} />
+    <div className="app-shell">
+      <div className="app-card">
+        {view.mode === 'workspace' ? (
+          <TaroApp
+            initialProjectId={view.projectId}
+            onBackToDashboard={handleBackToDashboard}
+          />
+        ) : (
+          <ProjectDashboard onOpenProject={handleOpenProject} />
+        )}
+      </div>
     </div>
   );
 }

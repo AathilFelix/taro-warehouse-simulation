@@ -5,6 +5,7 @@ import type { Node, NodeProps } from '@xyflow/react';
 import type { Warehouse, ToolType, StrategyResult, ZVisualizationMode } from '@/lib/taro/types';
 import type { MutableRefObject } from 'react';
 import { WarehouseCanvas } from './warehouse-canvas';
+import { cn } from '@/lib/utils';
 import { Copy, Trash2, Settings, Users, Check, Plus } from 'lucide-react';
 import {
   AlertDialog,
@@ -116,11 +117,13 @@ function WarehouseFlowNode({ data }: NodeProps<Node<WarehouseNodeData>>) {
 
   return (
     <div
-      className={
-        isHandTool
-          ? 'relative w-full h-full'
-          : 'nodrag nopan relative w-full h-full'
-      }
+      className={cn(
+        // Each warehouse reads as a raised object on the canvas, not a bare
+        // grid — white card, wide soft shadow, clipped corners.
+        'bg-card relative h-full w-full overflow-hidden rounded-2xl transition-shadow duration-200',
+        isHighlighted ? 'shadow-lift' : 'shadow-float',
+        !isHandTool && 'nodrag nopan',
+      )}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >

@@ -1,7 +1,9 @@
 'use client';
 
+import { useId } from 'react';
 import { ArrowUpRight, SlidersHorizontal } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { compactNumber } from '@/lib/taro/zone-stats';
 
 interface MetricCardProps {
   title: string;
@@ -10,19 +12,21 @@ interface MetricCardProps {
   /** Trailing unit, e.g. "/ orders". */
   unit?: string;
   tone?: 'primary' | 'destructive';
-  /** Secondary ratio shown top-right of the chart with a hairline meter. */
+  /** Secondary ratio shown beside the figure with a hairline meter. */
   meter?: { label: string; pct: number };
-  /** Bar chart series drawn under the figure. */
+  /** Series drawn under the figure. Axis ticks are derived from it. */
   series?: number[];
-  /** Y-axis ticks rendered down the left of the chart, top value first. */
-  axis?: string[];
+  /** Columns for a handful of discrete values; a line for a long run. */
+  variant?: 'bars' | 'line';
+  /** Label under the chart naming what one data point is. */
+  seriesLabel?: string;
   onExpand?: () => void;
   className?: string;
 }
 
 /**
- * Floating analytics card that sits over the canvas — the headline number
- * first, chart second, controls last.
+ * Floating analytics card that sits over the canvas — headline number first,
+ * chart second, controls last.
  */
 export function MetricCard({
   title,
@@ -31,12 +35,22 @@ export function MetricCard({
   tone = 'primary',
   meter,
   series,
-  axis,
+  variant = 'bars',
+  seriesLabel,
   onExpand,
   className,
 }: MetricCardProps) {
-  const max = series && series.length > 0 ? Math.max(...series) : 0;
-  const isSparse = (series?.length ?? 0) <= 8;
+  const gradientId = useId();
+  const points = series ?? [];
+  const max = points.length > 0 ? Math.max(...points) : 0;
+  const hasChart = points.length > 0 && max > 0;
+
+  // Three ticks read as a scale without crowding a 64px-tall plot.
+  const ticks = hasChart
+    ? [max, max / 2, 0].map((t) => compactNumber(Math.round(t)))
+    : [];
+
+  const stroke = tone === 'destructive' ? 'var(--destructive)' : 'var(--primary)';
 
   return (
     <section
@@ -76,9 +90,7 @@ export function MetricCard({
           <span className="tabular text-[1.625rem] leading-none font-semibold tracking-[-0.03em]">
             {value}
           </span>
-          {unit && (
-            <span className="text-muted-foreground truncate text-xs">{unit}</span>
-          )}
+          {unit && <span className="text-muted-foreground truncate text-xs">{unit}</span>}
         </div>
 
         {meter && (
@@ -104,37 +116,112 @@ export function MetricCard({
         )}
       </div>
 
-      {series && series.length > 0 && max > 0 && (
+      {hasChart && (
         <div className="flex gap-2">
-          {axis && axis.length > 0 && (
-            <div className="text-muted-foreground/70 tabular flex h-16 shrink-0 flex-col justify-between text-[0.5625rem]">
-              {axis.map((tick) => (
-                <span key={tick}>{tick}</span>
-              ))}
-            </div>
-          )}
-          {/* Short series (e.g. one bar per strategy) read as a column chart;
-              long ones compress into a dense hairline histogram. */}
-          <div
-            className={cn(
-              'flex h-16 flex-1 items-end gap-[3px]',
-              isSparse ? 'justify-around' : 'justify-between',
-            )}
-          >
-            {series.map((v, i) => (
-              <span
-                key={i}
-                className={cn(
-                  'shrink-0 rounded-full',
-                  isSparse ? 'w-2.5' : 'w-[3px]',
-                  tone === 'destructive' ? 'bg-destructive' : 'bg-primary',
-                )}
-                style={{ height: `${Math.max(4, (v / max) * 100)}%` }}
-              />
+          <div className="text-muted-foreground/70 tabular flex h-16 shrink-0 flex-col justify-between text-[0.5625rem]">
+            {ticks.map((tick, i) => (
+              <span key={`${tick}-${i}`}>{tick}</span>
             ))}
           </div>
+
+          {variant === 'line' ? (
+            <LineChart points={points} max={max} stroke={stroke} gradientId={gradientId} />
+          ) : (
+            <BarChart points={points} max={max} tone={tone} />
+          )}
         </div>
       )}
+
+      {hasChart && seriesLabel && (
+        <p className="text-muted-foreground/80 -mt-1 text-[0.625rem]">{seriesLabel}</p>
+      )}
     </section>
+  );
+}
+
+function BarChart({
+  points,
+  max,
+  tone,
+}: {
+  points: number[];
+  max: number;
+  tone: 'primary' | 'destructive';
+}) {
+  // A handful of discrete values reads as columns; a long run compresses into
+  // a dense histogram.
+  const isSparse = points.length <= 8;
+  return (
+    <div
+      className={cn(
+        'flex h-16 flex-1 items-end gap-[3px]',
+        isSparse ? 'justify-around' : 'justify-between',
+      )}
+    >
+      {points.map((v, i) => (
+        <span
+          key={i}
+          className={cn(
+            'shrink-0 rounded-full',
+            isSparse ? 'w-2.5' : 'w-[3px]',
+            tone === 'destructive' ? 'bg-destructive' : 'bg-primary',
+          )}
+          style={{ height: `${Math.max(4, (v / max) * 100)}%` }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function LineChart({
+  points,
+  max,
+  stroke,
+  gradientId,
+}: {
+  points: number[];
+  max: number;
+  stroke: string;
+  gradientId: string;
+}) {
+  const w = 100;
+  const h = 40;
+  const step = points.length > 1 ? w / (points.length - 1) : w;
+  const coords = points.map((v, i) => {
+    const x = i * step;
+    const y = h - (v / max) * h;
+    return { x, y };
+  });
+
+  const line = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x},${c.y}`).join(' ');
+  const area = `${line} L${w},${h} L0,${h} Z`;
+  const last = coords[coords.length - 1];
+
+  return (
+    <svg
+      viewBox={`0 0 ${w} ${h}`}
+      preserveAspectRatio="none"
+      className="h-16 flex-1 overflow-visible"
+      role="img"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={stroke} stopOpacity="0.18" />
+          <stop offset="100%" stopColor={stroke} stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d={area} fill={`url(#${gradientId})`} />
+      <path
+        d={line}
+        fill="none"
+        stroke={stroke}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
+      {last && <circle cx={last.x} cy={last.y} r="2" fill={stroke} />}
+    </svg>
   );
 }
